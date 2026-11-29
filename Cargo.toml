@@ -1,0 +1,42 @@
+[package]
+name = "mnemo-lib-rs"
+version = "0.0.9"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+authors = ["Jonathan Dekhtiar <jonathan@dekhtiar.com>"]
+description = "Read, repair, correct, split and convert MNemo cave survey DMP files"
+repository = "https://github.com/OpenSpeleo/mnemo-lib-rs"
+readme = "README.md"
+keywords = ["mnemo", "cave", "survey", "karst"]
+categories = ["parser-implementations", "command-line-utilities"]
+include = [
+  "Cargo.toml",
+  "Cargo.lock",
+  "src/**",
+  "tests/**",
+  "examples/**",
+  "docs/**",
+  "README.md",
+  "LICENSE",
+  "MNemo DMP File description.pdf",
+]
+
+[[bin]]
+name = "mnemo"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", default-features = false, features = [
+  "std",
+  "help",
+  "usage",
+  "error-context",
+] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+thiserror = "2"
+time = { version = "0.3.55", features = ["local-offset", "macros", "parsing"] }
+
+[dev-dependencies]
+tempfile = "3"
+sha2 = "0.10"

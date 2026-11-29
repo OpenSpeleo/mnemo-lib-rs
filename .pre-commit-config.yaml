@@ -1,0 +1,112 @@
+---
+exclude: ^target/
+
+minimum_prek_version: "0.2.0"
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-builtin-literals
+      - id: check-case-conflict
+      - id: check-docstring-first
+      - id: check-json
+      - id: check-toml
+      - id: check-xml
+      - id: check-yaml
+      - id: debug-statements
+      - id: detect-private-key
+      - id: end-of-file-fixer
+        exclude: ^tests/fixtures/
+      - id: trailing-whitespace
+        exclude: ^tests/fixtures/
+
+  # -------------------------
+  # Formatting
+  # -------------------------
+  - repo: https://github.com/rbubley/mirrors-prettier
+    rev: v3.10.1
+    hooks:
+      - id: prettier
+        exclude: ^tests/fixtures/
+        name: prettier
+        types_or: [markdown, toml, yaml, json]
+        args: [--prose-wrap=always]
+
+  - repo: https://github.com/ComPWA/taplo-pre-commit
+    rev: v0.9.3
+    hooks:
+      - id: taplo-format
+      - id: taplo-lint
+        # Schemas are associated explicitly in .taplo.toml.
+        args: []
+
+  # -------------------------
+  # CI formatting
+  # -------------------------
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+
+  # -------------------------
+  # Script formatting
+  # -------------------------
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.11.0.1-1
+    hooks:
+      - id: shellcheck
+
+  # -------------------------
+  # Security/License Check
+  # -------------------------
+  - repo: https://github.com/EmbarkStudios/cargo-deny
+    rev: 0.22.2
+    hooks:
+      - id: cargo-deny
+        args: [--locked, --all-features, check]
+        always_run: true
+
+  - repo: local
+    hooks:
+      - id: cargo-audit
+        name: Check Rust dependencies for vulnerabilities
+        entry: cargo audit
+        language: system
+        files: ^Cargo\.lock$
+        pass_filenames: false
+
+  # -------------------------
+  # Unused Dependency Check
+  # -------------------------
+  - repo: https://github.com/bnjbvr/cargo-machete
+    rev: v0.10.1
+    hooks:
+      - id: cargo-machete
+        args: [--with-metadata]
+
+  # -------------------------
+  # Rust Check
+  # -------------------------
+  - repo: local
+    hooks:
+      - id: rustfmt
+        name: Rust formatting
+        entry: cargo fmt --all -- --check
+        language: system
+        pass_filenames: false
+        always_run: true
+
+  - repo: local
+    hooks:
+      - id: clippy
+        name: Rust Clippy
+        entry: cargo clippy --locked --all-targets --all-features -- -D warnings
+        language: system
+        pass_filenames: false
+        always_run: true

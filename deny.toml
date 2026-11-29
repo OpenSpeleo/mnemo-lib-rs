@@ -1,0 +1,7 @@
+[licenses]
+allow = ["AGPL-3.0-or-later", "Apache-2.0", "MIT", "Unicode-3.0", "Unlicense"]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
