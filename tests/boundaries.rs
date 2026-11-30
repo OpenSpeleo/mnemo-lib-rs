@@ -1,3 +1,5 @@
+#![cfg(feature = "models")]
+
 //! Additional characterizations of the pinned Python implementation, separate
 //! from the one-to-one upstream suite. These are not firmware behavior claims.
 use mnemo_lib_rs::{DmpError, DmpFile, IntegerBuffer, Section, Shot, ShotType, encode_int16_be};

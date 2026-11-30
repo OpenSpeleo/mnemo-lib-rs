@@ -1,3 +1,5 @@
+#![cfg(feature = "models")]
+
 //! Port of tests/test_intbuffer.py at the pinned upstream revision.
 use mnemo_lib_rs::{DmpError, IntegerBuffer};
 use serde_json::json;

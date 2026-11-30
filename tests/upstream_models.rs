@@ -1,3 +1,5 @@
+#![cfg(feature = "models")]
+
 //! Port of tests/test_models.py at the pinned upstream revision.
 use mnemo_lib_rs::{DmpFile, Section, Shot};
 use serde_json::{Value, json};

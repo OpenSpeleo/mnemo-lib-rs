@@ -24,9 +24,21 @@ include = [
 [[bin]]
 name = "mnemo"
 path = "src/main.rs"
+required-features = ["cli"]
+
+[[example]]
+name = "demo"
+path = "examples/demo.rs"
+required-features = ["models"]
+
+[features]
+default = ["cli"]
+cli = ["models", "dep:clap"]
+models = ["dep:time", "time/local-offset", "dep:thiserror"]
+device = ["dep:time"]
 
 [dependencies]
-clap = { version = "4", default-features = false, features = [
+clap = { version = "4", optional = true, default-features = false, features = [
   "std",
   "help",
   "usage",
@@ -34,8 +46,8 @@ clap = { version = "4", default-features = false, features = [
 ] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
-thiserror = "2"
-time = { version = "0.3.55", features = ["local-offset", "macros", "parsing"] }
+thiserror = { version = "2", optional = true }
+time = { version = "0.3.55", optional = true, features = ["macros", "parsing"] }
 
 [dev-dependencies]
 tempfile = "3"

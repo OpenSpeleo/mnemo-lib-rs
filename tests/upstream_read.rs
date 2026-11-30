@@ -1,3 +1,5 @@
+#![cfg(feature = "models")]
+
 //! Port of both tests/test_read.py cases, each expanded over all three fixtures.
 use mnemo_lib_rs::DmpFile;
 use sha2::{Digest, Sha256};

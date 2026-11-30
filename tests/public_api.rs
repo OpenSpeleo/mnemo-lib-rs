@@ -1,9 +1,13 @@
+#![cfg(feature = "models")]
+
 use mnemo_lib_rs::{
     DmpError, DmpFile, Section, Shot, ShotType, commands::Corrections, parse_tokens,
     try_split_dmp_in_sections,
 };
 use serde_json::{Value, json};
-use std::{fs, path::Path, process::Command};
+#[cfg(feature = "cli")]
+use std::process::Command;
+use std::{fs, path::Path};
 use tempfile::tempdir;
 use time::macros::date;
 
@@ -125,6 +129,7 @@ fn corrections_change_actual_tokens_including_eos() {
     assert_eq!(file.to_tokens().unwrap(), source);
 }
 
+#[cfg(feature = "cli")]
 #[test]
 fn cli_short_version_and_separate_negative_depth() {
     let cli = env!("CARGO_BIN_EXE_mnemo");
@@ -187,6 +192,7 @@ fn unpadded_json_date_round_trips_to_canonical_minutes() {
     );
 }
 
+#[cfg(feature = "cli")]
 #[test]
 fn cli_accepts_python_decimal_spellings() {
     let dir = tempdir().unwrap();
@@ -223,7 +229,7 @@ fn cli_accepts_python_decimal_spellings() {
     );
 }
 
-#[cfg(unix)]
+#[cfg(all(unix, feature = "cli"))]
 #[test]
 fn external_action_receives_arguments_and_returns_its_status() {
     use std::os::unix::fs::PermissionsExt;

@@ -1,3 +1,5 @@
+#![cfg(feature = "models")]
+
 //! Source-derived cases beyond the119 inherited assertions. Pinned models.py
 //! applies float(v) to depth/length and resolves string enum names. Integer
 //! enum inputs follow pinned pydantic-core2.50.1 enum_schema's member values.

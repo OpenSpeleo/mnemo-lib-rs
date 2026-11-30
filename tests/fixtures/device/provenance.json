@@ -1,0 +1,35 @@
+[
+  {
+    "source": "analysis/implementation-oracles/csv-dtoa-failure-v1.json",
+    "source_sha256": "9fc301ac033dbf246be55028597dae0c3f1e506682c90bccd7fe5e2bfe310578",
+    "firmware_sha256": "69240f10f22ccb63cd980ea5e75a7916a5e51b33d99de012502e922e3424b22f",
+    "record_field": "record_hex",
+    "response_field": "baseline.output_hex",
+    "derivation": "Decode hex, take bytes following first HTTP header separator. The EEPROM stream is recorded starting at logical address 800.",
+    "oracle": "original CSV handler, scanner, WString, float formatter and EEPROM reader instructions",
+    "limitations": "One request fails per run; later requests succeed. ROM stores are discarded. Alignment faults are modelled by a hook on a CPU model that is not a Cortex-M0+. The unit's ROM revision was never read. Not a hardware observation.",
+    "files": {
+      "typical.records": "bebe7481a084b070c62b371446f14df91e9fbaa75435a6bc84281c80de388f42",
+      "typical.csv": "70b0a33f41c8492313464a06b4d77ee36fef328dc65e877d759bb2c80d0d7fbe"
+    }
+  },
+  {
+    "source": "analysis/implementation-oracles/csv-max-row-2026-11-19.json",
+    "source_sha256": "df291c9b16438c4bdb3f65aef76750aba4ef37b94091694ce603b679ee553f2c",
+    "firmware_sha256": "69240f10f22ccb63cd980ea5e75a7916a5e51b33d99de012502e922e3424b22f",
+    "record_field": "native_input_hex",
+    "response_field": "case.output_hex",
+    "derivation": "Decode hex, take bytes following first HTTP header separator. The EEPROM stream is recorded starting at logical address 800.",
+    "oracle": "original sprintf/scanner with maximumwidth native u16/i16/date/marker fields",
+    "limitations": null,
+    "files": {
+      "maximum.records": "e13823417bd7eb0ee956390d0d9fa2405c9532a20754f3e67c630d7ac5073bdb",
+      "maximum.csv": "82303ffcf540643c8ff8d25cf2418277140332db2c8d2906aa708c16955eded6"
+    },
+    "errata": {
+      "path": "analysis/implementation-oracles/csv-max-row-2026-11-19-errata.json",
+      "sha256": "19b20a4c5eb21af1b8410551105acecb630fe9e8125fcc39a3e6448305d17022",
+      "correction": "The terms of the retained derivation add up to 121, not 123: it counts the date/time field as 23 characters. The captured field '255/255/255 - 255:255:255' is 25 characters. Corrected: 3 name + 3 type + 6 length + 14 depths + 12 headings + 14 pitch + 20 LRUD + 7 temperature + 25 date/time + 3 marker + 15 commas + 1 LF = 123; with the trailing NUL, 124 bytes fit the 132-byte buffer."
+    }
+  }
+]

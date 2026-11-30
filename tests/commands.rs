@@ -1,3 +1,4 @@
+#![cfg(feature = "cli")]
 // Port of upstream tests/commands at e2faaa1; see README.md.
 #![allow(non_snake_case)] // Preserve parameterized upstream case names.
 use sha2::{Digest, Sha256};
