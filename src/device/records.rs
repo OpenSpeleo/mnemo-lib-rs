@@ -184,8 +184,24 @@ pub enum BootTail {
     NeedsService,
 }
 
-/// The reference checks only its last 35-byte signature. Dory requires a
-/// complete walk of framed committed bytes before appending into a live store.
+/// Native 3.4.3 startup decision (0x10017e04). A false result means no
+/// append was requested; it says nothing about earlier records or the footer.
+pub fn boot_repair<E>(
+    end: u16,
+    mut read_byte: impl FnMut(u16) -> Result<u8, E>,
+) -> Result<bool, E> {
+    if !(835..=65500).contains(&end) {
+        return Ok(false);
+    }
+    for (i, expected) in [0x39, 0x43, 0x4d, 3].into_iter().enumerate() {
+        if read_byte(end - 35 + i as u16)? != expected {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// Full structural inspection for archive consumers that require a framed survey.
 pub fn boot_tail(image: &[u8]) -> BootTail {
     framed_tail(image, false)
 }
@@ -259,7 +275,7 @@ pub fn inspect_records(
 }
 
 /// Framing observation only; the application binds this to its own immutable
-/// image digest and mutation authority before issuing any storage effect.
+/// native preimages and mutation authority before issuing any storage effect.
 pub struct ActiveRecords {
     pub end: u16,
     pub header_at: u16,
@@ -370,6 +386,45 @@ mod tests {
         assert_eq!(&end_record()[32..], &[95, 25, 35]);
         assert!(!live_record(&end_record()));
         assert!(append_or_close_record(&end_record()));
+    }
+
+    #[test]
+    fn original_startup_checks_only_the_eligible_pointer_and_eos_prefix() {
+        for end in [0, 800, 834, 65501, 65535] {
+            assert_eq!(
+                boot_repair(end, |_| -> Result<u8, ()> { panic!("unexpected read") }),
+                Ok(false)
+            );
+        }
+        for (end, first) in [(835, 800), (836, 801), (65500, 65465)] {
+            for mismatch in 0..=4 {
+                let mut reads = Vec::new();
+                let repair = boot_repair(end, |at| {
+                    let i = reads.len();
+                    reads.push(at);
+                    Ok::<_, ()>(if i == mismatch { 0 } else { [57, 67, 77, 3][i] })
+                });
+                assert_eq!(repair, Ok(mismatch < 4));
+                assert_eq!(
+                    reads,
+                    (first..first + (mismatch + 1).min(4) as u16).collect::<Vec<_>>()
+                );
+            }
+            for bad in 0..4 {
+                let mut reads = 0;
+                let repair = boot_repair(end, |at| {
+                    assert_eq!(at, first + reads);
+                    reads += 1;
+                    if at == first + bad {
+                        Err(at)
+                    } else {
+                        Ok([57, 67, 77, 3][(at - first) as usize])
+                    }
+                });
+                assert_eq!(repair, Err(first + bad));
+                assert_eq!(reads, bad + 1);
+            }
+        }
     }
 
     #[test]
